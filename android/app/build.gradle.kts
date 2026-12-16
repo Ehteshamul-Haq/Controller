@@ -89,7 +89,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
 
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
     // CameraX & pure-Java QR decoder (camera + gallery image, no Play Services required)
     implementation("androidx.camera:camera-core:1.4.0")
