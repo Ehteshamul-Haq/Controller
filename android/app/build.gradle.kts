@@ -99,7 +99,7 @@ dependencies {
     implementation("com.google.zxing:core:3.5.3")
 
     // Room persistence foundation
-    implementation("androidx.room:room-runtime:2.6.1")
+    implementation("androidx.room:room-runtime:2.8.5")
     implementation("androidx.room:room-ktx:2.6.1")
 
     testImplementation("junit:junit:4.13.2")
