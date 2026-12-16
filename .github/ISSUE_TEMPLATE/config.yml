@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Official Website & Download Guide
+    url: https://controller.codespecters.com
+    about: Installation steps, firewall troubleshooting, and latest downloads.
+  - name: Security Vulnerability Reporting
+    url: https://github.com/Ehteshamul-Haq/Controller/security/advisories/new
+    about: Report security vulnerabilities privately instead of opening a public issue.

@@ -1,0 +1,56 @@
+name: Bug Report
+description: Report a bug in Controller (Android or Windows)
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Android App
+        - Windows Desktop / Installer
+        - Both Android & Windows
+        - Website
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: App Version
+      placeholder: e.g. v1.0.0
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device & OS
+      placeholder: e.g. Windows 11 24H2 / Android 14 (HONOR ELI-NX9)
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected behavior.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open Controller on Windows...
+        2. Tap Connect to PC on Android...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Diagnostics / Logs (Optional)
+      description: Paste relevant lines from the Diagnostics screen (never share private PINs or tokens).
