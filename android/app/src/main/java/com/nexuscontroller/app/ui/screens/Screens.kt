@@ -1330,8 +1330,23 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(mode.label, color = if (selected) palette.accentBright else palette.textPrimary, fontWeight = FontWeight.Medium)
-                    Text(if (selected) "Selected" else "", color = palette.accentBright, fontSize = 12.sp)
+                    Text(
+                        text = mode.label,
+                        color = if (selected) palette.accentBright else palette.textPrimary,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (selected) {
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            text = "Selected",
+                            color = palette.accentBright,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
                 }
             }
         }
@@ -1656,11 +1671,12 @@ fun AboutScreen(onBack: () -> Unit) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(Modifier.weight(1f)) {
                     Text("Visit CodeSpecter", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = palette.textPrimary)
                     Text("codespecters.com", fontSize = 12.sp, color = palette.textSecondary)
                 }
-                Text("↗", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = palette.accentBright)
+                Spacer(Modifier.width(8.dp))
+                Text("↗", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = palette.accentBright, maxLines = 1, softWrap = false)
             }
 
             Row(
@@ -1674,11 +1690,12 @@ fun AboutScreen(onBack: () -> Unit) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(Modifier.weight(1f)) {
                     Text("Developer Portfolio", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = palette.textPrimary)
                     Text("eh.codespecters.com", fontSize = 12.sp, color = palette.textSecondary)
                 }
-                Text("↗", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = palette.accentBright)
+                Spacer(Modifier.width(8.dp))
+                Text("↗", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = palette.accentBright, maxLines = 1, softWrap = false)
             }
 
             if (launchError != null) {
