@@ -162,7 +162,9 @@
                         <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16" Padding="14">
                             <DockPanel>
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Button Content="How to Connect?" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0"
+                                    <Button Content="{Binding QrPanelButtonLabel}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0"
+                                            Command="{Binding ToggleQrPanelCommand}" />
+                                    <Button Content="How to Connect?" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0"
                                             Command="{Binding NavigateCommand}" CommandParameter="HowToConnect" />
                                     <Button Content="Manage Devices" Style="{StaticResource SecondaryButtonStyle}"
                                             Command="{Binding NavigateCommand}" CommandParameter="Devices" />
@@ -171,6 +173,44 @@
                                     <TextBlock Text="LOCAL HOST ENDPOINT" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
                                     <TextBlock Text="{Binding HostAddressesDisplay}" FontSize="14.5" FontWeight="SemiBold" FontFamily="Consolas" Margin="0,4,0,2" />
                                     <TextBlock Text="{Binding PortSummary}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
+                        <!-- Optional Instant QR Pairing Card -->
+                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16" Padding="18"
+                                Visibility="{Binding IsQrPanelVisible, Converter={StaticResource BoolToVis}}">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Left" Background="White" CornerRadius="10" Padding="10" Margin="0,0,20,0"
+                                        VerticalAlignment="Center">
+                                    <Grid Width="184" Height="184">
+                                        <Image Source="{Binding QrCodeImage}" Stretch="Uniform" />
+                                        <Border Background="#CC090C10" CornerRadius="6"
+                                                Visibility="{Binding IsQrExpired, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="EXPIRED" Foreground="#FBBF24" FontSize="16" FontWeight="Bold"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="PAIR WITH QR CODE (OPTIONAL)" FontSize="11" FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentGreenBrightBrush}" />
+                                    <TextBlock Text="Open Controller on Android → Connect to PC → Scan QR Code or Upload QR Image"
+                                               FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,6,0,6" />
+                                    <TextBlock Text="{Binding QrStatusText}" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap" Margin="0,0,0,10" />
+                                    <TextBlock Text="Note: Manual IP and 6-digit PIN pairing continue working normally alongside QR pairing."
+                                               FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,14" />
+
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="Regenerate QR" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0"
+                                                Command="{Binding RegenerateQrCommand}" />
+                                        <Button Content="Save QR PNG" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0"
+                                                Command="{Binding SaveQrImageCommand}" />
+                                        <Button Content="Hide" Style="{StaticResource SecondaryButtonStyle}"
+                                                Command="{Binding ToggleQrPanelCommand}" />
+                                    </StackPanel>
                                 </StackPanel>
                             </DockPanel>
                         </Border>

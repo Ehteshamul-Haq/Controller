@@ -77,6 +77,9 @@ public sealed record PairRequestMessage
     [JsonPropertyName("pinCode")]
     public string PinCode { get; init; } = string.Empty;
 
+    [JsonPropertyName("qrToken")]
+    public string? QrToken { get; init; }
+
     [JsonPropertyName("rememberDevice")]
     public bool RememberDevice { get; init; } = true;
 }

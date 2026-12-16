@@ -27,6 +27,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.6.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\NexusController.Core\NexusController.Core.csproj" />
     <ProjectReference Include="..\NexusController.VirtualGamepad\NexusController.VirtualGamepad.csproj" />
   </ItemGroup>

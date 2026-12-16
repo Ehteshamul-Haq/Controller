@@ -1,8 +1,11 @@
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using QRCoder;
 using NexusController.Core.Diagnostics;
 using NexusController.Core.Engine;
 using NexusController.Core.Models;
@@ -188,6 +191,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     private readonly IVirtualGamepadProvider _gamepadProvider;
     private readonly ControllerEngine _engine;
     private readonly NexusNetworkHost _networkHost;
+    private readonly DispatcherTimer _qrCountdownTimer;
 
     private string _selectedSection = "Overview";
     private int _selectedMonitorSlotIndex;
@@ -200,6 +204,13 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     private double _aggregatePacketLoss;
     private string _firewallStatusText = string.Empty;
     private string _statusBannerText = string.Empty;
+
+    // Optional QR pairing state
+    private bool _isQrPanelVisible;
+    private BitmapImage? _qrCodeImage;
+    private string _qrPayloadJson = string.Empty;
+    private string _qrStatusText = "Click 'Show QR Code' to generate a temporary pairing QR (2 min validity).";
+    private bool _isQrExpired;
 
     // Rename & Details state
     private SlotDisplayItem? _selectedDeviceDetails;
@@ -290,6 +301,32 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     public double AggregatePacketLoss { get => _aggregatePacketLoss; set => SetProperty(ref _aggregatePacketLoss, value); }
     public string FirewallStatusText { get => _firewallStatusText; set => SetProperty(ref _firewallStatusText, value); }
     public string StatusBannerText { get => _statusBannerText; set => SetProperty(ref _statusBannerText, value); }
+
+    public bool IsQrPanelVisible
+    {
+        get => _isQrPanelVisible;
+        set
+        {
+            if (SetProperty(ref _isQrPanelVisible, value))
+            {
+                OnPropertyChanged(nameof(QrPanelButtonLabel));
+                if (value)
+                {
+                    GenerateOrRefreshQrCode();
+                    _qrCountdownTimer.Start();
+                }
+                else
+                {
+                    _qrCountdownTimer.Stop();
+                }
+            }
+        }
+    }
+
+    public string QrPanelButtonLabel => IsQrPanelVisible ? "Hide QR Code" : "Pair with QR Code";
+    public BitmapImage? QrCodeImage { get => _qrCodeImage; private set => SetProperty(ref _qrCodeImage, value); }
+    public string QrStatusText { get => _qrStatusText; private set => SetProperty(ref _qrStatusText, value); }
+    public bool IsQrExpired { get => _isQrExpired; private set => SetProperty(ref _isQrExpired, value); }
 
     public VirtualGamepadAvailability DriverAvailability
     {
@@ -520,6 +557,9 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
 
     public RelayCommand NavigateCommand { get; }
     public RelayCommand RegeneratePinCommand { get; }
+    public RelayCommand ToggleQrPanelCommand { get; }
+    public RelayCommand RegenerateQrCommand { get; }
+    public RelayCommand SaveQrImageCommand { get; }
     public RelayCommand RefreshDriverCommand { get; }
     public RelayCommand RunDiagnosticsCommand { get; }
     public RelayCommand RefreshNetworkCommand { get; }
@@ -575,6 +615,11 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         _gamepadProvider = new ViGEmBusGamepadProvider();
         _engine = new ControllerEngine(_gamepadProvider, _trustedStore, _log);
         _networkHost = new NexusNetworkHost(_engine, _pinManager, _trustedStore, _log);
+        _qrCountdownTimer = new DispatcherTimer(DispatcherPriority.Background, _dispatcher)
+        {
+            Interval = TimeSpan.FromSeconds(1)
+        };
+        _qrCountdownTimer.Tick += (_, _) => RefreshQrCountdown();
 
         var settings = _settingsStore.Current;
         _watchdogTimeoutMs = Math.Clamp(settings.WatchdogTimeoutMs, 500, 10000);
@@ -609,6 +654,9 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
 
         NavigateCommand = new RelayCommand(p => { if (p is string s) SelectedSection = s; });
         RegeneratePinCommand = new RelayCommand(_ => { PairingPin = _pinManager.Regenerate(); _log.Info("Security", "Pairing PIN regenerated."); });
+        ToggleQrPanelCommand = new RelayCommand(_ => IsQrPanelVisible = !IsQrPanelVisible);
+        RegenerateQrCommand = new RelayCommand(_ => GenerateOrRefreshQrCode());
+        SaveQrImageCommand = new RelayCommand(_ => SaveQrCodePngToFile());
         RefreshDriverCommand = new RelayCommand(_ => RunDriverCheck());
         RunDiagnosticsCommand = new RelayCommand(_ => RunFullDiagnostics());
         RefreshNetworkCommand = new RelayCommand(_ => RefreshNetworkInfo());
@@ -921,6 +969,79 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         foreach (string ip in ips) NetworkAdapters.Add(ip);
         HostAddressesDisplay = ips.Count > 0 ? string.Join("  |  ", ips) : "127.0.0.1 (No LAN IPv4 detected)";
         FirewallStatusText = DesktopSystemService.CheckFirewallStatusSummary();
+        if (IsQrPanelVisible)
+        {
+            GenerateOrRefreshQrCode();
+        }
+    }
+
+    private void GenerateOrRefreshQrCode()
+    {
+        var ips = NexusNetworkHost.GetLocalIpv4Addresses().ToList();
+        if (ips.Count == 0) ips.Add("127.0.0.1");
+        int tcpPort = _networkHost.IsRunning ? _networkHost.PairingTcpPort : NexusProtocolV1.DefaultPairingTcpPort;
+        int udpPort = _networkHost.IsRunning ? _networkHost.InputUdpPort : NexusProtocolV1.DefaultInputUdpPort;
+
+        var issued = _networkHost.QrTokenManager.IssueNew(
+            _networkHost.HostId,
+            Environment.MachineName,
+            ips,
+            tcpPort,
+            udpPort,
+            DesktopSystemService.ProductName);
+
+        _qrPayloadJson = issued.JsonPayload;
+        using var generator = new QRCodeGenerator();
+        using var data = generator.CreateQrCode(_qrPayloadJson, QRCodeGenerator.ECCLevel.M);
+        using var qrCode = new PngByteQRCode(data);
+        byte[] pngBytes = qrCode.GetGraphic(10);
+
+        using var ms = new MemoryStream(pngBytes);
+        var bmp = new BitmapImage();
+        bmp.BeginInit();
+        bmp.CacheOption = BitmapCacheOption.OnLoad;
+        bmp.StreamSource = ms;
+        bmp.EndInit();
+        bmp.Freeze();
+
+        QrCodeImage = bmp;
+        IsQrExpired = false;
+        RefreshQrCountdown();
+        _log.Info("Security", $"Generated temporary pairing QR code (host IP {issued.Payload.PreferredIp}, valid {QrPairingTokenManager.DefaultTokenLifetime.TotalSeconds:F0}s).");
+    }
+
+    private void RefreshQrCountdown()
+    {
+        int rem = _networkHost.QrTokenManager.RemainingSeconds;
+        if (rem <= 0)
+        {
+            IsQrExpired = true;
+            QrStatusText = "QR token expired — click 'Regenerate QR' for a fresh code.";
+        }
+        else
+        {
+            IsQrExpired = false;
+            var ts = TimeSpan.FromSeconds(rem);
+            QrStatusText = $"Temporary token expires in {ts:mm\\:ss} (scan via Camera or Upload QR Image)";
+        }
+    }
+
+    private void SaveQrCodePngToFile()
+    {
+        if (string.IsNullOrWhiteSpace(_qrPayloadJson)) GenerateOrRefreshQrCode();
+        var dlg = new SaveFileDialog
+        {
+            FileName = "Controller-Pairing-QR.png",
+            Filter = "PNG Image (*.png)|*.png"
+        };
+        if (dlg.ShowDialog() == true)
+        {
+            using var generator = new QRCodeGenerator();
+            using var data = generator.CreateQrCode(_qrPayloadJson, QRCodeGenerator.ECCLevel.M);
+            using var qrCode = new PngByteQRCode(data);
+            File.WriteAllBytes(dlg.FileName, qrCode.GetGraphic(12));
+            StatusBannerText = $"Saved QR image to {dlg.FileName}.";
+        }
     }
 
     private void RefreshTrustedDevices()
@@ -964,6 +1085,8 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        _qrCountdownTimer.Stop();
+        _networkHost.QrTokenManager.Invalidate();
         await _networkHost.DisposeAsync();
         _engine.Dispose();
         _gamepadProvider.Dispose();

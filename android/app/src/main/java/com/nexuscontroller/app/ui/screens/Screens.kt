@@ -1,9 +1,16 @@
 package com.nexuscontroller.app.ui.screens
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.view.WindowManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -73,11 +80,18 @@ import com.nexuscontroller.app.input.SensitivityPreset
 import com.nexuscontroller.app.input.StickSensitivityConfig
 import com.nexuscontroller.app.network.ConnectionPhase
 import com.nexuscontroller.app.network.NexusClientManager
+import com.nexuscontroller.app.network.QrImageDecoder
+import com.nexuscontroller.app.network.QrParseResult
+import com.nexuscontroller.app.network.QrPairingParser
 import com.nexuscontroller.app.protocol.NexusProtocolV1
 import com.nexuscontroller.app.ui.components.AnimatedConnectionDiagram
 import com.nexuscontroller.app.ui.components.GamepadControlIds
+import com.nexuscontroller.app.ui.components.QrCameraScannerDialog
 import com.nexuscontroller.app.ui.components.SensitivityCurvePreviewCanvas
 import com.nexuscontroller.app.ui.components.XboxGamepadLayout
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.nexuscontroller.app.ui.theme.LocalControllerPalette
 import com.nexuscontroller.app.ui.theme.StatusColors
 import com.nexuscontroller.app.ui.theme.ThemeRegistry
@@ -344,137 +358,235 @@ fun ConnectScreen(
     onOpenController: () -> Unit
 ) {
     val palette = LocalControllerPalette.current
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     val session by client.session.collectAsState()
     val hosts by client.discoveredHosts.collectAsState()
     val persisted by client.persistedState.collectAsState()
 
     var manualIp by remember { mutableStateOf(persisted.lastHostIp.ifBlank { "192.168.1." }) }
     var pinCode by remember { mutableStateOf("") }
+    var showQrScanner by remember { mutableStateOf(false) }
+    var qrFeedback by remember { mutableStateOf<Pair<Boolean, String>?>(null) } // isError to msg
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(palette.bgPrimary)
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        ScreenHeader("Connect to Windows PC", onBack = onBack)
-
-        Text(
-            text = session.statusMessage,
-            fontSize = 13.sp,
-            color = if (session.phase == ConnectionPhase.ERROR) StatusColors.Red else palette.accentBright
-        )
-
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(
-                onClick = { client.discoverLanHosts() },
-                colors = ButtonDefaults.buttonColors(containerColor = palette.accent),
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                shape = RoundedCornerShape(10.dp)
-            ) {
-                Text("Scan LAN", color = palette.onAccent, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+    fun handleDecodedQrString(raw: String) {
+        when (val res = QrPairingParser.parse(raw)) {
+            is QrParseResult.Invalid -> {
+                qrFeedback = true to res.message
             }
+            is QrParseResult.Valid -> {
+                manualIp = res.payload.preferredIp
+                qrFeedback = false to "QR recognized (${res.payload.machineName} · ${res.payload.preferredIp}). Connecting..."
+                client.connectWithQrPayload(res.payload)
+            }
+        }
+    }
 
-            if (session.phase == ConnectionPhase.CONNECTED) {
-                OutlinedButton(
-                    onClick = { client.disconnect() },
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            qrFeedback = false to "Reading QR image..."
+            coroutineScope.launch {
+                val decoded = withContext(Dispatchers.IO) {
+                    QrImageDecoder.decodeFromUri(context, uri)
+                }
+                decoded.onSuccess { text ->
+                    handleDecodedQrString(text)
+                }.onFailure { err ->
+                    qrFeedback = true to (err.message ?: "Could not decode QR code from selected image.")
+                }
+            }
+        }
+    }
+
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            qrFeedback = null
+            showQrScanner = true
+        } else {
+            qrFeedback = true to "Camera permission denied. You can upload a QR image from gallery or use Manual IP & PIN."
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxSize().background(palette.bgPrimary)) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            ScreenHeader("Connect to Windows PC", onBack = onBack)
+
+            Text(
+                text = session.statusMessage,
+                fontSize = 13.sp,
+                color = if (session.phase == ConnectionPhase.ERROR) StatusColors.Red else palette.accentBright
+            )
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(
+                    onClick = { client.discoverLanHosts() },
+                    colors = ButtonDefaults.buttonColors(containerColor = palette.accent),
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     shape = RoundedCornerShape(10.dp)
                 ) {
-                    Text("Disconnect", color = StatusColors.Red, maxLines = 1, softWrap = false)
+                    Text("Scan LAN", color = palette.onAccent, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                }
+
+                if (session.phase == ConnectionPhase.CONNECTED) {
+                    OutlinedButton(
+                        onClick = { client.disconnect() },
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Disconnect", color = StatusColors.Red, maxLines = 1, softWrap = false)
+                    }
                 }
             }
-        }
 
-        if (session.phase == ConnectionPhase.CONNECTED) {
-            Button(
-                onClick = onOpenController,
-                colors = ButtonDefaults.buttonColors(containerColor = palette.accentBright),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
-                shape = RoundedCornerShape(10.dp)
-            ) {
-                Text("Open Controller", color = palette.onAccent, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, softWrap = false)
+            // Optional Instant QR Pairing Options
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(
+                    onClick = {
+                        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+                        if (granted) {
+                            qrFeedback = null
+                            showQrScanner = true
+                        } else {
+                            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                        }
+                    },
+                    modifier = Modifier.weight(1f).heightIn(min = 46.dp),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text("Scan QR (Camera)", color = palette.accentBright, fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                }
+
+                OutlinedButton(
+                    onClick = {
+                        photoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    },
+                    modifier = Modifier.weight(1f).heightIn(min = 46.dp),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text("Upload QR Image", color = palette.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                }
             }
-        }
 
-        OutlinedTextField(
-            value = pinCode,
-            onValueChange = { if (it.length <= 6) pinCode = it },
-            label = { Text("6-Digit Pairing PIN (from Controller Desktop)") },
-            singleLine = true,
-            colors = appTextFieldColors(),
-            modifier = Modifier.fillMaxWidth()
-        )
+            qrFeedback?.let { (isErr, msg) ->
+                Text(
+                    text = msg,
+                    fontSize = 12.sp,
+                    color = if (isErr) StatusColors.Red else palette.accentBright
+                )
+            }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+            if (session.phase == ConnectionPhase.CONNECTED) {
+                Button(
+                    onClick = onOpenController,
+                    colors = ButtonDefaults.buttonColors(containerColor = palette.accentBright),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text("Open Controller", color = palette.onAccent, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, softWrap = false)
+                }
+            }
+
             OutlinedTextField(
-                value = manualIp,
-                onValueChange = { manualIp = it },
-                label = { Text("Manual PC IP") },
+                value = pinCode,
+                onValueChange = { if (it.length <= 6) pinCode = it },
+                label = { Text("6-Digit Pairing PIN (from Controller Desktop)") },
                 singleLine = true,
                 colors = appTextFieldColors(),
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.fillMaxWidth()
             )
-            Button(
-                onClick = {
-                    client.connectAndPair(
-                        hostIp = manualIp.trim(),
-                        tcpPort = NexusProtocolV1.DEFAULT_PAIRING_TCP_PORT,
-                        pinCode = pinCode
-                    )
-                },
-                colors = ButtonDefaults.buttonColors(containerColor = palette.accent),
-                modifier = Modifier.heightIn(min = 52.dp),
-                shape = RoundedCornerShape(10.dp)
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Pair", color = palette.onAccent, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-            }
-        }
-
-        Text("Discovered PCs on LAN", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = palette.textSecondary)
-
-        OutlinedButton(
-            onClick = onOpenGuide,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp),
-            shape = RoundedCornerShape(10.dp)
-        ) {
-            Text(
-                "Need Windows PC App or Help? Open Visual Guide",
-                color = palette.accentBright,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 12.5.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(hosts, key = { it.ipAddress }) { host ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(palette.bgCard)
-                        .border(1.dp, palette.borderSubtle, RoundedCornerShape(12.dp))
-                        .clickable {
-                            manualIp = host.ipAddress
-                            client.connectAndPair(host.ipAddress, host.tcpPort, pinCode, host.machineName)
-                        }
-                        .padding(14.dp)
+                OutlinedTextField(
+                    value = manualIp,
+                    onValueChange = { manualIp = it },
+                    label = { Text("Manual PC IP") },
+                    singleLine = true,
+                    colors = appTextFieldColors(),
+                    modifier = Modifier.weight(1f)
+                )
+                Button(
+                    onClick = {
+                        client.connectAndPair(
+                            hostIp = manualIp.trim(),
+                            tcpPort = NexusProtocolV1.DEFAULT_PAIRING_TCP_PORT,
+                            pinCode = pinCode
+                        )
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = palette.accent),
+                    modifier = Modifier.heightIn(min = 52.dp),
+                    shape = RoundedCornerShape(10.dp)
                 ) {
-                    Text(host.machineName, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = palette.textPrimary)
-                    Text(
-                        "${host.ipAddress} · Slots ${host.activeSlots}/${host.maxSlots} · ${if (host.requiresPin) "PIN Required" else "Trusted"}",
-                        fontSize = 12.sp,
-                        color = palette.textSecondary
-                    )
+                    Text("Pair", color = palette.onAccent, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                 }
             }
+
+            Text("Discovered PCs on LAN", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = palette.textSecondary)
+
+            OutlinedButton(
+                onClick = onOpenGuide,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp),
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Text(
+                    "Need Windows PC App or Help? Open Visual Guide",
+                    color = palette.accentBright,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 12.5.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(hosts, key = { it.ipAddress }) { host ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(palette.bgCard)
+                            .border(1.dp, palette.borderSubtle, RoundedCornerShape(12.dp))
+                            .clickable {
+                                manualIp = host.ipAddress
+                                client.connectAndPair(host.ipAddress, host.tcpPort, pinCode, host.machineName)
+                            }
+                            .padding(14.dp)
+                    ) {
+                        Text(host.machineName, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = palette.textPrimary)
+                        Text(
+                            "${host.ipAddress} · Slots ${host.activeSlots}/${host.maxSlots} · ${if (host.requiresPin) "PIN Required" else "Trusted"}",
+                            fontSize = 12.sp,
+                            color = palette.textSecondary
+                        )
+                    }
+                }
+            }
+        }
+
+        if (showQrScanner) {
+            QrCameraScannerDialog(
+                onQrDetected = { raw ->
+                    showQrScanner = false
+                    handleDecodedQrString(raw)
+                },
+                onPickGalleryInstead = {
+                    showQrScanner = false
+                    photoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                },
+                onDismiss = { showQrScanner = false }
+            )
         }
     }
 }

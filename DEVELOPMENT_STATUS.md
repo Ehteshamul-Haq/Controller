@@ -28,8 +28,9 @@
 
 ## Verification Summary
 
-- **Windows (`NexusController.slnx`):** 0 warnings, 0 errors; `19 / 19` xUnit tests passing (protocol, sensitivity, profiles, rumble packet, watchdog release, multi-slot, localhost end-to-end discovery/pairing/input, and `ViGEmBus` integration).
-- **Android (`android/`):** `testDebugUnitTest`, `assembleDebug`, `assembleRelease`, and `bundleRelease` all succeeded (`4 / 4` JUnit tests in `NexusProtocolV1Test` passing).
+- **Windows (`NexusController.slnx`):** 0 warnings, 0 errors; `21 / 21` xUnit tests passing (protocol, sensitivity, profiles, rumble packet, watchdog release, multi-slot, localhost end-to-end discovery/pairing/input, `ViGEmBus` integration, and optional QR token generation/expiry/TCP pairing).
+- **Android (`android/`):** `testDebugUnitTest`, `assembleDebug`, `assembleRelease`, and `bundleRelease` all succeeded (`7 / 7` JUnit tests across `NexusProtocolV1Test` & `QrPairingParserTest` passing; CameraX + Photo Picker QR scanning integrated with on-demand permissions).
+- **Standalone EXEs:** `Controller.exe` (`72,057,070` B) & `ControllerSetup.exe` (`138,227,403` B) verified launching cleanly in empty isolated directories.
 
 ---
 

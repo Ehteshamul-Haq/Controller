@@ -14,9 +14,13 @@ public sealed class NexusNetworkHost : IAsyncDisposable
 {
     private readonly ControllerEngine _engine;
     private readonly PairingPinManager _pinManager;
+    private readonly QrPairingTokenManager _qrManager;
     private readonly ITrustedDeviceStore _trustedDevices;
     private readonly DiagnosticLog _log;
     private readonly string _hostId = Guid.NewGuid().ToString("N");
+
+    public string HostId => _hostId;
+    public QrPairingTokenManager QrTokenManager => _qrManager;
 
     private UdpClient? _discoveryUdp;
     private TcpListener? _pairingTcp;
@@ -38,10 +42,12 @@ public sealed class NexusNetworkHost : IAsyncDisposable
         ControllerEngine engine,
         PairingPinManager pinManager,
         ITrustedDeviceStore trustedDevices,
-        DiagnosticLog log)
+        DiagnosticLog log,
+        QrPairingTokenManager? qrManager = null)
     {
         _engine = engine;
         _pinManager = pinManager;
+        _qrManager = qrManager ?? new QrPairingTokenManager();
         _trustedDevices = trustedDevices;
         _log = log;
         _engine.OutboundUdpPacketReady += OnOutboundUdpPacketReady;
@@ -213,16 +219,25 @@ public sealed class NexusNetworkHost : IAsyncDisposable
 
                 bool alreadyTrusted = _trustedDevices.IsTrusted(request.DeviceId);
                 bool pinValid = _pinManager.Validate(request.PinCode);
+                bool hasQrToken = !string.IsNullOrWhiteSpace(request.QrToken);
+                var qrStatus = hasQrToken ? _qrManager.Validate(request.QrToken) : QrTokenValidationStatus.Missing;
+                bool qrValid = qrStatus == QrTokenValidationStatus.Valid;
 
-                if (!alreadyTrusted && !pinValid)
+                if (!alreadyTrusted && !pinValid && !qrValid)
                 {
                     string remoteIp = ((IPEndPoint?)client.Client.RemoteEndPoint)?.Address.ToString() ?? "unknown";
-                    _engine.NotifyIncomingPairingState(request.DeviceId, request.DeviceName, remoteIp, SlotConnectionStatus.PairingRequired, "PIN verification required");
-                    _log.Warn("Pairing", $"Rejected pairing from {request.DeviceName} ({remoteIp}): invalid PIN.");
+                    string rejectReason = qrStatus == QrTokenValidationStatus.Expired
+                        ? "QR pairing token expired. Regenerate QR code on PC."
+                        : hasQrToken
+                            ? "Invalid QR pairing token. Regenerate QR code on PC."
+                            : "Invalid pairing PIN.";
+
+                    _engine.NotifyIncomingPairingState(request.DeviceId, request.DeviceName, remoteIp, SlotConnectionStatus.PairingRequired, rejectReason);
+                    _log.Warn("Pairing", $"Rejected pairing from {request.DeviceName} ({remoteIp}): {rejectReason}");
                     await TcpFrameCodec.WriteJsonFrameAsync(stream, new PairResponseMessage
                     {
                         Accepted = false,
-                        Reason = "Invalid pairing PIN."
+                        Reason = rejectReason
                     }, ct).ConfigureAwait(false);
                     return;
                 }

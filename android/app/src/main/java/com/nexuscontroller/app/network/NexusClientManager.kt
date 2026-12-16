@@ -284,52 +284,9 @@ class NexusClientManager(
 
             try {
                 val pairResponse = withContext(Dispatchers.IO) {
-                    Socket().use { tcp ->
-                        tcp.connect(InetSocketAddress(hostIp, tcpPort), 4000)
-                        tcp.soTimeout = 5000
-                        val out = DataOutputStream(tcp.getOutputStream())
-                        val input = DataInputStream(tcp.getInputStream())
-
-                        val reqBytes = JSONObject().apply {
-                            put("protocolVersion", NexusProtocolV1.PROTOCOL_VERSION.toInt())
-                            put("type", "PAIR_REQUEST")
-                            put("deviceId", deviceId)
-                            put("deviceName", deviceName)
-                            put("appVersion", "1.0.0")
-                            put("pinCode", pinCode.trim())
-                            put("rememberDevice", true)
-                        }.toString().toByteArray(Charsets.UTF_8)
-
-                        val lenBuf = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(reqBytes.size).array()
-                        out.write(lenBuf)
-                        out.write(reqBytes)
-                        out.flush()
-
-                        val respLenBuf = ByteArray(4)
-                        input.readFully(respLenBuf)
-                        val respLen = ByteBuffer.wrap(respLenBuf).order(ByteOrder.LITTLE_ENDIAN).int
-                        val respBytes = ByteArray(respLen)
-                        input.readFully(respBytes)
-                        JSONObject(String(respBytes, Charsets.UTF_8))
-                    }
+                    performPairTcpRequest(hostIp, tcpPort, pinCode = pinCode, qrToken = null, connectTimeoutMs = 4000)
                 }
-
-                val accepted = pairResponse.optBoolean("accepted", false)
-                val reason = pairResponse.optString("reason", "Rejected")
-                if (!accepted) {
-                    _session.value = _session.value.copy(
-                        phase = ConnectionPhase.ERROR,
-                        statusMessage = "Pairing rejected: $reason"
-                    )
-                    appendLog("Pairing rejected: $reason")
-                    return@launch
-                }
-
-                val token = pairResponse.getLong("sessionToken")
-                val slot = pairResponse.optInt("assignedSlot", 0)
-                val udpPort = pairResponse.optInt("udpPort", NexusProtocolV1.DEFAULT_INPUT_UDP_PORT)
-
-                startUdpSession(hostIp, udpPort, hostName, slot, token, reason)
+                handlePairResponse(hostIp, hostName, pairResponse)
             } catch (ex: Exception) {
                 _session.value = _session.value.copy(
                     phase = ConnectionPhase.ERROR,
@@ -338,6 +295,110 @@ class NexusClientManager(
                 appendLog("Connection failed: ${ex.message}")
             }
         }
+    }
+
+    fun connectWithQrPayload(payload: QrPairingPayload) {
+        val candidates = payload.candidateIps()
+        if (candidates.isEmpty()) {
+            _session.value = _session.value.copy(
+                phase = ConnectionPhase.ERROR,
+                statusMessage = "QR code contains no valid PC IP addresses."
+            )
+            return
+        }
+
+        updateLastHostIp(payload.preferredIp)
+        scope.launch {
+            disconnectInternal(sendPacket = true)
+            _session.value = _session.value.copy(
+                phase = ConnectionPhase.PAIRING,
+                statusMessage = "QR pairing with ${payload.machineName} (${payload.preferredIp})..."
+            )
+            appendLog("QR pairing with ${payload.machineName}, trying ${candidates.joinToString()}...")
+
+            var lastEx: Exception? = null
+            for (ip in candidates) {
+                try {
+                    val pairResponse = withContext(Dispatchers.IO) {
+                        performPairTcpRequest(
+                            hostIp = ip,
+                            tcpPort = payload.tcpPort,
+                            pinCode = "",
+                            qrToken = payload.qrToken,
+                            connectTimeoutMs = 1800
+                        )
+                    }
+                    updateLastHostIp(ip)
+                    handlePairResponse(ip, payload.machineName, pairResponse)
+                    return@launch
+                } catch (ex: Exception) {
+                    lastEx = ex
+                    appendLog("QR candidate $ip failed: ${ex.message}")
+                }
+            }
+
+            _session.value = _session.value.copy(
+                phase = ConnectionPhase.ERROR,
+                statusMessage = "Could not reach ${payload.machineName} via QR (${lastEx?.message ?: "check Wi-Fi"})."
+            )
+        }
+    }
+
+    private fun performPairTcpRequest(
+        hostIp: String,
+        tcpPort: Int,
+        pinCode: String,
+        qrToken: String?,
+        connectTimeoutMs: Int
+    ): JSONObject = Socket().use { tcp ->
+        tcp.connect(InetSocketAddress(hostIp, tcpPort), connectTimeoutMs)
+        tcp.soTimeout = 5000
+        val out = DataOutputStream(tcp.getOutputStream())
+        val input = DataInputStream(tcp.getInputStream())
+
+        val reqBytes = JSONObject().apply {
+            put("protocolVersion", NexusProtocolV1.PROTOCOL_VERSION.toInt())
+            put("type", "PAIR_REQUEST")
+            put("deviceId", deviceId)
+            put("deviceName", deviceName)
+            put("appVersion", "1.0.0")
+            put("pinCode", pinCode.trim())
+            if (!qrToken.isNullOrBlank()) {
+                put("qrToken", qrToken.trim())
+            }
+            put("rememberDevice", true)
+        }.toString().toByteArray(Charsets.UTF_8)
+
+        val lenBuf = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(reqBytes.size).array()
+        out.write(lenBuf)
+        out.write(reqBytes)
+        out.flush()
+
+        val respLenBuf = ByteArray(4)
+        input.readFully(respLenBuf)
+        val respLen = ByteBuffer.wrap(respLenBuf).order(ByteOrder.LITTLE_ENDIAN).int
+        val respBytes = ByteArray(respLen)
+        input.readFully(respBytes)
+        JSONObject(String(respBytes, Charsets.UTF_8))
+    }
+
+    private fun handlePairResponse(hostIp: String, hostName: String, pairResponse: JSONObject) {
+        val accepted = pairResponse.optBoolean("accepted", false)
+        val reason = pairResponse.optString("reason", "Rejected")
+        if (!accepted) {
+            _session.value = _session.value.copy(
+                phase = ConnectionPhase.ERROR,
+                statusMessage = "Pairing rejected: $reason"
+            )
+            appendLog("Pairing rejected: $reason")
+            return
+        }
+
+        val token = pairResponse.getLong("sessionToken")
+        val slot = pairResponse.optInt("assignedSlot", 0)
+        val udpPort = pairResponse.optInt("udpPort", NexusProtocolV1.DEFAULT_INPUT_UDP_PORT)
+
+        startUdpSession(hostIp, udpPort, hostName, slot, token, reason)
     }
 
     private fun startUdpSession(
