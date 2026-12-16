@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+
+    <AssemblyName>ControllerSetup</AssemblyName>
+    <RootNamespace>Controller.Installer</RootNamespace>
+    <Product>Controller Setup</Product>
+    <Title>Controller Setup</Title>
+    <Company>CodeSpecter</Company>
+    <Authors>Ehteshamul Haque</Authors>
+    <Copyright>Copyright © 2026 CodeSpecter. All rights reserved.</Copyright>
+    <Version>1.0.0</Version>
+    <ApplicationIcon>..\NexusController.Desktop\Assets\Controller.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="8.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Payload\ControllerPayload.zip" Condition="Exists('Payload\ControllerPayload.zip')" />
+  </ItemGroup>
+
+</Project>

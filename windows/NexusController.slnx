@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Controller.Installer/Controller.Installer.csproj" />
+    <Project Path="src/NexusController.Core/NexusController.Core.csproj" />
+    <Project Path="src/NexusController.Desktop/NexusController.Desktop.csproj" />
+    <Project Path="src/NexusController.VirtualGamepad/NexusController.VirtualGamepad.csproj" />
+  </Folder>
+  <Project Path="../tests/NexusController.Tests/NexusController.Tests.csproj" />
+</Solution>

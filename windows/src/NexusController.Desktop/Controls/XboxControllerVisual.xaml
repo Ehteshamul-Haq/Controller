@@ -1,0 +1,118 @@
+<UserControl x:Class="NexusController.Desktop.Controls.XboxControllerVisual"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Height="360" Width="640">
+    <Grid Background="Transparent">
+        <Canvas Width="640" Height="360">
+            <!-- Triggers (LT / RT) -->
+            <Border Canvas.Left="76" Canvas.Top="14" Width="96" Height="28" CornerRadius="8"
+                    Background="#181F28" BorderBrush="#293545" BorderThickness="1">
+                <Grid>
+                    <Border x:Name="LtFill" HorizontalAlignment="Left" Width="0" CornerRadius="7"
+                            Background="{StaticResource AccentGreenBrush}" Opacity="0.85" />
+                    <TextBlock x:Name="LtText" Text="LT 0" Foreground="#E5E7EB" FontSize="11" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <Border Canvas.Left="468" Canvas.Top="14" Width="96" Height="28" CornerRadius="8"
+                    Background="#181F28" BorderBrush="#293545" BorderThickness="1">
+                <Grid>
+                    <Border x:Name="RtFill" HorizontalAlignment="Left" Width="0" CornerRadius="7"
+                            Background="{StaticResource AccentGreenBrush}" Opacity="0.85" />
+                    <TextBlock x:Name="RtText" Text="RT 0" Foreground="#E5E7EB" FontSize="11" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Bumpers (LB / RB) -->
+            <Border x:Name="LbBorder" Canvas.Left="76" Canvas.Top="48" Width="96" Height="26" CornerRadius="8"
+                    Background="#181F28" BorderBrush="#293545" BorderThickness="1">
+                <TextBlock Text="LB" Foreground="#E5E7EB" FontSize="11" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+
+            <Border x:Name="RbBorder" Canvas.Left="468" Canvas.Top="48" Width="96" Height="26" CornerRadius="8"
+                    Background="#181F28" BorderBrush="#293545" BorderThickness="1">
+                <TextBlock Text="RB" Foreground="#E5E7EB" FontSize="11" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+
+            <!-- Controller Shell Outline -->
+            <Border Canvas.Left="54" Canvas.Top="82" Width="532" Height="246" CornerRadius="52"
+                    Background="#141920" BorderBrush="#283342" BorderThickness="1.5" />
+
+            <!-- Center Meta Buttons: Back, Guide, Start -->
+            <Border x:Name="BackBorder" Canvas.Left="244" Canvas.Top="148" Width="38" Height="24" CornerRadius="12"
+                    Background="#1C242E" BorderBrush="#2F3B4C" BorderThickness="1">
+                <TextBlock Text="BACK" Foreground="#9CA3AF" FontSize="8.5" FontWeight="Bold"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+
+            <Ellipse x:Name="GuideEllipse" Canvas.Left="299" Canvas.Top="114" Width="42" Height="42"
+                     Fill="#1C242E" Stroke="#2F3B4C" StrokeThickness="1.5" />
+            <TextBlock Canvas.Left="299" Canvas.Top="126" Width="42" Text="NX" TextAlignment="Center"
+                       Foreground="#4ADE80" FontSize="12" FontWeight="Bold" IsHitTestVisible="False" />
+
+            <Border x:Name="StartBorder" Canvas.Left="358" Canvas.Top="148" Width="38" Height="24" CornerRadius="12"
+                    Background="#1C242E" BorderBrush="#2F3B4C" BorderThickness="1">
+                <TextBlock Text="START" Foreground="#9CA3AF" FontSize="8.5" FontWeight="Bold"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+
+            <!-- Left Analog Stick (LS + L3) -->
+            <Ellipse x:Name="LeftStickWell" Canvas.Left="104" Canvas.Top="124" Width="88" Height="88"
+                     Fill="#0D1117" Stroke="#2F3B4C" StrokeThickness="2" />
+            <Ellipse x:Name="LeftStickCross" Canvas.Left="146" Canvas.Top="166" Width="4" Height="4" Fill="#374151" />
+            <Ellipse x:Name="LeftStickKnob" Canvas.Left="128" Canvas.Top="148" Width="40" Height="40"
+                     Fill="#232D3B" Stroke="#4ADE80" StrokeThickness="2" />
+            <TextBlock Canvas.Left="104" Canvas.Top="218" Width="88" Text="L-STICK (L3)" TextAlignment="Center"
+                       Foreground="#6B7280" FontSize="10" FontWeight="SemiBold" />
+
+            <!-- D-Pad -->
+            <Border x:Name="DPadUp" Canvas.Left="208" Canvas.Top="212" Width="28" Height="28" CornerRadius="6"
+                    Background="#1C242E" BorderBrush="#2F3B4C" BorderThickness="1">
+                <TextBlock Text="▲" Foreground="#D1D5DB" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <Border x:Name="DPadDown" Canvas.Left="208" Canvas.Top="268" Width="28" Height="28" CornerRadius="6"
+                    Background="#1C242E" BorderBrush="#2F3B4C" BorderThickness="1">
+                <TextBlock Text="▼" Foreground="#D1D5DB" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <Border x:Name="DPadLeft" Canvas.Left="180" Canvas.Top="240" Width="28" Height="28" CornerRadius="6"
+                    Background="#1C242E" BorderBrush="#2F3B4C" BorderThickness="1">
+                <TextBlock Text="◀" Foreground="#D1D5DB" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <Border x:Name="DPadRight" Canvas.Left="236" Canvas.Top="240" Width="28" Height="28" CornerRadius="6"
+                    Background="#1C242E" BorderBrush="#2F3B4C" BorderThickness="1">
+                <TextBlock Text="▶" Foreground="#D1D5DB" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+
+            <!-- Right Analog Stick (RS + R3) -->
+            <Ellipse x:Name="RightStickWell" Canvas.Left="374" Canvas.Top="214" Width="84" Height="84"
+                     Fill="#0D1117" Stroke="#2F3B4C" StrokeThickness="2" />
+            <Ellipse Canvas.Left="414" Canvas.Top="254" Width="4" Height="4" Fill="#374151" />
+            <Ellipse x:Name="RightStickKnob" Canvas.Left="397" Canvas.Top="237" Width="38" Height="38"
+                     Fill="#232D3B" Stroke="#4ADE80" StrokeThickness="2" />
+            <TextBlock Canvas.Left="374" Canvas.Top="302" Width="84" Text="R-STICK (R3)" TextAlignment="Center"
+                       Foreground="#6B7280" FontSize="10" FontWeight="SemiBold" />
+
+            <!-- ABXY Face Buttons -->
+            <Border x:Name="ButtonY" Canvas.Left="486" Canvas.Top="116" Width="38" Height="38" CornerRadius="19"
+                    Background="#1C242E" BorderBrush="#EAB308" BorderThickness="1.5">
+                <TextBlock Text="Y" Foreground="#FACC15" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <Border x:Name="ButtonX" Canvas.Left="446" Canvas.Top="152" Width="38" Height="38" CornerRadius="19"
+                    Background="#1C242E" BorderBrush="#3B82F6" BorderThickness="1.5">
+                <TextBlock Text="X" Foreground="#60A5FA" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <Border x:Name="ButtonB" Canvas.Left="526" Canvas.Top="152" Width="38" Height="38" CornerRadius="19"
+                    Background="#1C242E" BorderBrush="#EF4444" BorderThickness="1.5">
+                <TextBlock Text="B" Foreground="#F87171" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <Border x:Name="ButtonA" Canvas.Left="486" Canvas.Top="188" Width="38" Height="38" CornerRadius="19"
+                    Background="#1C242E" BorderBrush="#10B981" BorderThickness="1.5">
+                <TextBlock Text="A" Foreground="#4ADE80" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+        </Canvas>
+    </Grid>
+</UserControl>

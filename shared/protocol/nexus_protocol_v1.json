@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "protocolVersion": 1,
+  "magicAscii": "NXS1",
+  "ports": {
+    "discoveryUdp": 42810,
+    "pairingTcp": 42811,
+    "inputUdp": 42812
+  },
+  "packetTypes": {
+    "inputState": 16,
+    "heartbeatPing": 17,
+    "heartbeatPong": 18,
+    "rumbleFeedback": 19,
+    "disconnect": 20
+  },
+  "packetSizes": {
+    "headerBytes": 28,
+    "inputStateBytes": 44,
+    "heartbeatPingBytes": 30,
+    "heartbeatPongBytes": 38,
+    "disconnectBytes": 30
+  },
+  "buttonBits": {
+    "DPadUp": 1,
+    "DPadDown": 2,
+    "DPadLeft": 4,
+    "DPadRight": 8,
+    "Start": 16,
+    "Back": 32,
+    "LeftThumb": 64,
+    "RightThumb": 128,
+    "LeftShoulder": 256,
+    "RightShoulder": 512,
+    "Guide": 1024,
+    "A": 4096,
+    "B": 8192,
+    "X": 16384,
+    "Y": 32768
+  },
+  "crc16": {
+    "algorithm": "CRC-16/CCITT-FALSE",
+    "polynomial": "0x1021",
+    "initialValue": "0xFFFF"
+  },
+  "testVectors": {
+    "inputStateSample": {
+      "sessionToken": 1234567890123456789,
+      "sequenceNumber": 42,
+      "timestampUs": 9876543210,
+      "buttons": 4353,
+      "leftTrigger": 32768,
+      "rightTrigger": 65535,
+      "leftStickX": -16384,
+      "leftStickY": 24576,
+      "rightStickX": 1000,
+      "rightStickY": -2000
+    }
+  }
+}

@@ -1,0 +1,27 @@
+# .NET / Visual Studio
+bin/
+obj/
+*.user
+*.suo
+.vs/
+windows/publish/
+windows/src/Controller.Installer/Payload/*.zip
+
+# Android / Gradle
+android/.gradle/
+android/local.properties
+android/**/build/
+android/.idea/
+*.iml
+*.apk
+*.aab
+
+# Keystores & secrets (never commit signing keys)
+*.jks
+*.keystore
+keystore.properties
+android/keystore/
+
+# OS / Temp
+.DS_Store
+Thumbs.db
