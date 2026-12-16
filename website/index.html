@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Controller — Universal Android-to-Windows Gamepad | CodeSpecter</title>
-  <meta name="description" content="Turn your Android phone into a low-latency wireless Xbox 360 game controller for Windows. Free, open, zero ads. A CodeSpecter project by Ehteshamul Haque." />
+  <title>Controller — Android-to-Windows Universal Gamepad | CodeSpecter</title>
+  <meta name="description" content="Turn your Android phone into a low-latency wireless Xbox 360 game controller for Windows. A CodeSpecter project by Ehteshamul Haque." />
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
@@ -15,38 +15,70 @@
         <img src="/assets/favicon.svg" alt="Controller Logo" />
         <div>
           <span class="brand-title">Controller</span>
-          <span class="brand-sub">Precision Gaming Input</span>
+          <span class="brand-sub">CodeSpecter</span>
         </div>
       </a>
       <nav class="nav-links">
         <a href="/" class="active">Overview</a>
-        <a href="/android">Android App</a>
-        <a href="/windows">Windows App</a>
-        <a href="#how-it-works">How It Works</a>
-        <a href="#setup">Setup Guide</a>
-        <a href="#video-tutorial">Video</a>
+        <a href="#inside-app">Inside the App</a>
+        <a href="#how-it-works">Architecture</a>
+        <a href="#setup">Setup</a>
+        <a href="/android">Android</a>
+        <a href="/windows">Windows</a>
       </nav>
     </div>
   </header>
 
   <main>
     <section class="hero container">
-      <div class="pill">100% Free · Zero Ads · Powered by CodeSpecter · <span data-release-version>v1.0.0</span></div>
-      <h1>Turn Your Android Phone Into a Real Xbox 360 Controller for Windows</h1>
+      <div class="eyebrow">CodeSpecter · Release <span data-release-version>v1.0.0</span> · Free &amp; Open</div>
+      <h1>Wireless Xbox 360 Controller from Android to Windows.</h1>
       <p>
-        Ultra-low-latency 44-byte UDP wireless input, true XInput virtual gamepad emulation,
-        custom sensitivity curves, drag-and-drop touch layouts, and real PC-to-Android rumble feedback.
+        Low-latency 44-byte binary UDP transport over local Wi-Fi, genuine XInput virtual gamepad output,
+        per-button layout &amp; opacity customization, custom stick curves, and PC-to-Android rumble.
       </p>
       <div class="hero-actions">
         <a href="/windows" class="btn btn-primary">Download for Windows (.exe)</a>
         <a href="/android" class="btn btn-secondary">Download for Android (.apk)</a>
-        <a href="#setup" class="btn btn-secondary">Setup Guide</a>
+        <a href="#setup" class="btn btn-secondary">Read Setup Guide</a>
       </div>
     </section>
 
+    <!-- Inside-the-App Showcase -->
+    <section id="inside-app" class="section container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Inside the Applications</h2>
+          <p class="section-sub">Both the Windows desktop receiver and Android touch controller work together as one peripheral ecosystem.</p>
+        </div>
+      </div>
+
+      <div class="preview-tabs">
+        <button class="tab-btn active" data-preview-key="win-dash">Windows Overview</button>
+        <button class="tab-btn" data-preview-key="win-mon">Controller Monitor</button>
+        <button class="tab-btn" data-preview-key="and-pad">Android Gamepad</button>
+        <button class="tab-btn" data-preview-key="and-ui">Android Home &amp; Curves</button>
+      </div>
+
+      <div class="preview-frame">
+        <div class="preview-bar">
+          <span id="preview-title">Windows Desktop Host — Overview &amp; Active Slots</span>
+          <span>1:1 UI Preview</span>
+        </div>
+        <div class="preview-img-wrap">
+          <img id="preview-image" src="/assets/screen-windows-dashboard.png" alt="Controller Windows Dashboard showing paired device and 4 controller slots" />
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
     <section id="how-it-works" class="section container">
-      <h2 class="section-title">How It Works</h2>
-      <p class="section-sub">Both apps work together over your local Wi-Fi network to emulate a real Xbox 360 controller on Windows.</p>
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">How It Works</h2>
+          <p class="section-sub">Direct local-network UDP packets with CRC-16 validation, sequence rejection, and automatic timeout button release.</p>
+        </div>
+      </div>
 
       <div class="flow-box">
         <div class="flow-track">
@@ -55,91 +87,96 @@
           <div class="flow-pulse second"></div>
 
           <div class="flow-node">
-            <div class="flow-badge">📱</div>
-            <strong>1. Android App</strong>
-            <span>Touch &amp; sensitivity @ 120 Hz</span>
+            <div class="flow-badge">01</div>
+            <strong>Android Client</strong>
+            <span>Touch &amp; curves @ 120 Hz</span>
           </div>
           <div class="flow-node">
-            <div class="flow-badge">📶</div>
-            <strong>2. Local Wi-Fi LAN</strong>
+            <div class="flow-badge">02</div>
+            <strong>Wi-Fi LAN</strong>
             <span>UDP 42810 / 42812 · TCP 42811</span>
           </div>
           <div class="flow-node">
-            <div class="flow-badge">💻</div>
-            <strong>3. Windows Host</strong>
-            <span>Controller.exe Engine + Watchdog</span>
+            <div class="flow-badge">03</div>
+            <strong>Controller.exe</strong>
+            <span>4-slot engine + 1500 ms watchdog</span>
           </div>
           <div class="flow-node">
-            <div class="flow-badge">🎮</div>
-            <strong>4. Xbox 360 Output</strong>
-            <span>ViGEmBus XInput + Game Rumble</span>
+            <div class="flow-badge">04</div>
+            <strong>Xbox 360 Virtual</strong>
+            <span>ViGEmBus XInput + Rumble</span>
           </div>
         </div>
       </div>
 
       <div class="grid-2">
         <div class="card">
-          <span class="tag">Windows PC / Laptop</span>
-          <h3>Controller Desktop Host</h3>
-          <p>Runs on Windows 10 &amp; 11, manages up to 4 simultaneous phone controllers, enforces a safety timeout watchdog so no button stays stuck, and forwards in-game Xbox rumble back to your phone.</p>
+          <span class="tag">Desktop Host · Windows 10 / 11</span>
+          <h3>Controller for Windows</h3>
+          <p>Runs on your PC or laptop, exposes a 6-digit Pairing PIN, manages up to 4 phones, monitors real packet loss, and forwards in-game Xbox rumble motors back to Android.</p>
           <div class="meta-row">
-            <a class="btn btn-primary" data-dl-installer href="https://github.com/Ehteshamul-Haq/Controller/releases/latest/download/ControllerSetup.exe">Download Installer</a>
-            <a class="btn btn-secondary" href="/windows">Windows Page →</a>
+            <a class="btn btn-primary" data-dl-installer href="https://github.com/Ehteshamul-Haq/Controller/releases/latest/download/ControllerSetup.exe">Download Installer <span data-size-installer></span></a>
+            <a class="btn btn-secondary" href="/windows">Windows Guide</a>
           </div>
         </div>
 
         <div class="card">
-          <span class="tag">Android 8.0+</span>
-          <h3>Controller Mobile App</h3>
-          <p>Responsive Jetpack Compose gamepad with customizable button opacity (0–100%), layout drag editor, separate left/right stick curves, 7 themes, and hardware vibration feedback.</p>
+          <span class="tag">Mobile Client · Android 8.0+</span>
+          <h3>Controller for Android</h3>
+          <p>Full-screen distraction-free gamepad with fixed/floating sticks, individual control move-lock &amp; 0–100% opacity customization, sensitivity presets, and 7 color themes.</p>
           <div class="meta-row">
-            <a class="btn btn-primary" data-dl-apk-release href="https://github.com/Ehteshamul-Haq/Controller/releases/latest/download/Controller-release.apk">Download APK</a>
-            <a class="btn btn-secondary" href="/android">Android Page →</a>
+            <a class="btn btn-primary" data-dl-apk-release href="https://github.com/Ehteshamul-Haq/Controller/releases/latest/download/Controller-release.apk">Download APK <span data-size-apk-release></span></a>
+            <a class="btn btn-secondary" href="/android">Android Guide</a>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- Setup Guide -->
     <section id="setup" class="section container">
-      <h2 class="section-title">Quick Setup Guide</h2>
-      <p class="section-sub">Get connected and playing in under two minutes.</p>
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Setup &amp; Connection Guide</h2>
+          <p class="section-sub">Install both applications and pair over Wi-Fi in four steps.</p>
+        </div>
+      </div>
 
       <div class="grid-4">
         <div class="card">
-          <span class="tag">Step 1</span>
+          <span class="tag">Step 01</span>
           <h3>Install on Windows</h3>
-          <p>Download and run <strong>ControllerSetup.exe</strong> on your Windows 10/11 PC. Ensure the <code>ViGEmBus</code> driver is installed so games detect Xbox 360 input.</p>
+          <p>Download and run <strong>ControllerSetup.exe</strong> on Windows 10/11. Ensure <code>ViGEmBus</code> driver is installed so games detect Xbox 360 output.</p>
         </div>
         <div class="card">
-          <span class="tag">Step 2</span>
+          <span class="tag">Step 02</span>
           <h3>Install on Android</h3>
-          <p>Download <strong>Controller-release.apk</strong> on your phone and install it. Open the app and review the Quick Start Guide.</p>
+          <p>Install <strong>Controller-release.apk</strong> on your phone and allow installation from your browser or file manager.</p>
         </div>
         <div class="card">
-          <span class="tag">Step 3</span>
-          <h3>Connect &amp; Pair</h3>
-          <p>Put phone &amp; PC on the same Wi-Fi. Tap <strong>Connect to PC → Scan LAN</strong>, enter the 6-digit PIN from your PC screen, and tap <strong>Pair</strong>.</p>
+          <span class="tag">Step 03</span>
+          <h3>Pair via PIN</h3>
+          <p>Connect both devices to the same Wi-Fi network. On Android, tap <strong>Connect to PC → Scan LAN</strong> and enter the 6-digit PIN from Windows.</p>
         </div>
         <div class="card">
-          <span class="tag">Step 4</span>
+          <span class="tag">Step 04</span>
           <h3>Play &amp; Customize</h3>
-          <p>Tap <strong>Open Controller</strong>, verify live inputs in Windows <em>Controller Monitor</em> (or <code>joy.cpl</code>), and tune sensitivity or haptics anytime.</p>
+          <p>Tap <strong>Open Controller</strong>. Double-press your phone's Back button/gesture anytime to exit the gamepad safely.</p>
         </div>
       </div>
 
       <div class="notice">
-        <strong>Firewall Troubleshooting:</strong> If your phone pairs and then times out, allow inbound UDP ports <code>42810</code> &amp; <code>42812</code> and TCP port <code>42811</code> in Windows Defender Firewall.
+        <strong>Firewall Check:</strong> If pairing succeeds but times out, allow inbound UDP ports <code>42810</code> &amp; <code>42812</code> and TCP port <code>42811</code> in Windows Defender Firewall.
       </div>
     </section>
 
     <section id="video-tutorial" class="section container">
-      <div class="card">
-        <span class="tag">Walkthrough</span>
-        <h3>Video Setup Tutorial</h3>
-        <p>A step-by-step video walkthrough can be linked right here and inside both the Android and Windows apps via <strong>How to Connect → Set Video Link</strong>.</p>
+      <div class="card" style="border: 1px solid var(--border); border-radius: var(--radius);">
+        <span class="tag">Video &amp; Source</span>
+        <h3>Video Tutorial &amp; GitHub Releases</h3>
+        <p>You can attach a custom YouTube tutorial link inside both apps under <strong>How to Connect → Set Video Link</strong>, or download all builds directly from GitHub.</p>
         <div class="meta-row">
-          <a class="btn btn-secondary" href="https://github.com/Ehteshamul-Haq/Controller/releases/latest" target="_blank" rel="noopener">View All GitHub Releases ↗</a>
-          <a class="btn btn-secondary" href="https://github.com/Ehteshamul-Haq/Controller" target="_blank" rel="noopener">Source Repository ↗</a>
+          <a class="btn btn-primary" href="https://github.com/Ehteshamul-Haq/Controller/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>
+          <a class="btn btn-secondary" href="https://github.com/Ehteshamul-Haq/Controller" target="_blank" rel="noopener">Source Repository</a>
         </div>
       </div>
     </section>
@@ -154,8 +191,8 @@
       <div class="footer-links">
         <a href="/android">Android</a>
         <a href="/windows">Windows</a>
-        <a href="https://codespecters.com" target="_blank" rel="noopener">codespecters.com ↗</a>
-        <a href="https://eh.codespecters.com" target="_blank" rel="noopener">eh.codespecters.com ↗</a>
+        <a href="https://codespecters.com" target="_blank" rel="noopener">codespecters.com</a>
+        <a href="https://eh.codespecters.com" target="_blank" rel="noopener">eh.codespecters.com</a>
       </div>
     </div>
   </footer>

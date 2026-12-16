@@ -71,6 +71,7 @@ class MainActivity : ComponentActivity() {
                 }
                 val currentRoute = backStack.lastOrNull() ?: AppRoute.HOME
                 var lastHomeBackPressMs by remember { mutableLongStateOf(0L) }
+                var lastControllerBackPressMs by remember { mutableLongStateOf(0L) }
 
                 fun navigateTo(target: AppRoute) {
                     if (backStack.lastOrNull() != target) {
@@ -88,7 +89,15 @@ class MainActivity : ComponentActivity() {
 
                 // Intercept system Back button / gesture on every screen
                 BackHandler(enabled = true) {
-                    if (backStack.size > 1) {
+                    if (currentRoute == AppRoute.CONTROLLER) {
+                        val now = System.currentTimeMillis()
+                        if (now - lastControllerBackPressMs <= 2000L) {
+                            navigateBack()
+                        } else {
+                            lastControllerBackPressMs = now
+                            Toast.makeText(this@MainActivity, "Press back again to exit controller", Toast.LENGTH_SHORT).show()
+                        }
+                    } else if (backStack.size > 1) {
                         backStack.removeAt(backStack.lastIndex)
                     } else if (currentRoute != AppRoute.HOME) {
                         backStack[0] = AppRoute.HOME

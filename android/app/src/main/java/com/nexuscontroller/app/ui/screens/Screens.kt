@@ -562,7 +562,7 @@ fun ControllerScreen(
             Row(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = 6.dp)
+                    .padding(top = 56.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(palette.bgCard.copy(alpha = 0.72f))
                     .border(1.dp, palette.borderSubtle.copy(alpha = 0.7f), RoundedCornerShape(20.dp))

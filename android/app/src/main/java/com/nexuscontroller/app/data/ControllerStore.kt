@@ -18,9 +18,9 @@ enum class ButtonShapeOption {
 }
 
 enum class GamepadHudMode(val label: String) {
-    MINIMAL_PILL("Minimal Floating Pill"),
-    COMPACT_BAR("Compact Top Bar"),
-    HIDDEN("Hidden (Back to Exit)")
+    HIDDEN("Clean (No Exit Overlay — Double-Back to Exit)"),
+    MINIMAL_PILL("Floating Pill (Below Top Row)"),
+    COMPACT_BAR("Compact Top Bar")
 }
 
 object AppLinks {
@@ -34,7 +34,7 @@ object AppLinks {
 
 data class AppSettingsState(
     val transmitHz: Int = 120,
-    val hudMode: GamepadHudMode = GamepadHudMode.MINIMAL_PILL,
+    val hudMode: GamepadHudMode = GamepadHudMode.HIDDEN,
     val immersiveFullscreen: Boolean = true,
     val keepScreenOn: Boolean = true,
     val autoReconnect: Boolean = true,
@@ -148,8 +148,8 @@ class LocalControllerRepository(context: Context) {
         if (j == null) return AppSettingsState()
         return AppSettingsState(
             transmitHz = j.optInt("transmitHz", 120).coerceIn(30, 120),
-            hudMode = runCatching { GamepadHudMode.valueOf(j.optString("hudMode", "MINIMAL_PILL")) }
-                .getOrDefault(GamepadHudMode.MINIMAL_PILL),
+            hudMode = runCatching { GamepadHudMode.valueOf(j.optString("hudMode", "HIDDEN")) }
+                .getOrDefault(GamepadHudMode.HIDDEN),
             immersiveFullscreen = j.optBoolean("immersiveFullscreen", true),
             keepScreenOn = j.optBoolean("keepScreenOn", true),
             autoReconnect = j.optBoolean("autoReconnect", true),
