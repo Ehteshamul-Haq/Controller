@@ -18,6 +18,13 @@
           <span class="brand-sub">CodeSpecter</span>
         </div>
       </a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <line x1="3" y1="5" x2="17" y2="5" />
+          <line x1="3" y1="10" x2="17" y2="10" />
+          <line x1="3" y1="15" x2="17" y2="15" />
+        </svg>
+      </button>
       <nav class="nav-links">
         <a href="/" class="active">Overview</a>
         <a href="#inside-app">Inside the App</a>
@@ -64,7 +71,7 @@
       <div class="preview-frame">
         <div class="preview-bar">
           <span id="preview-title">Windows Desktop Host — Overview &amp; Active Slots</span>
-          <span>1:1 UI Preview</span>
+          <span class="preview-badge">1:1 UI Preview</span>
         </div>
         <div class="preview-img-wrap">
           <img id="preview-image" src="/assets/screen-windows-dashboard.png" alt="Controller Windows Dashboard showing paired device and 4 controller slots" />
@@ -171,7 +178,7 @@
     </section>
 
     <section id="video-tutorial" class="section container">
-      <div class="card" style="border: 1px solid var(--border); border-radius: var(--radius);">
+      <div class="card standalone-card">
         <span class="tag">Video &amp; Source</span>
         <h3>Video Tutorial &amp; GitHub Releases</h3>
         <p>You can attach a custom YouTube tutorial link inside both apps under <strong>How to Connect → Set Video Link</strong>, or download all builds directly from GitHub.</p>

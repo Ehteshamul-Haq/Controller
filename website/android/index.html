@@ -18,6 +18,13 @@
           <span class="brand-sub">Android Client</span>
         </div>
       </a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <line x1="3" y1="5" x2="17" y2="5" />
+          <line x1="3" y1="10" x2="17" y2="10" />
+          <line x1="3" y1="15" x2="17" y2="15" />
+        </svg>
+      </button>
       <nav class="nav-links">
         <a href="/">Overview</a>
         <a href="/android" class="active">Android</a>
@@ -47,7 +54,7 @@
       <div class="preview-frame" style="margin-bottom: 24px;">
         <div class="preview-bar">
           <span>Android Landscape Gamepad — Clean Edge-to-Edge Layout</span>
-          <span>120 Hz UDP Input</span>
+          <span class="preview-badge">120 Hz UDP Input</span>
         </div>
         <div class="preview-img-wrap">
           <img src="/assets/screen-android-gamepad.png" alt="Android landscape gamepad preview" />
@@ -58,18 +65,18 @@
         <div class="card">
           <span class="tag">Step-by-Step</span>
           <h3>How to Install on Android</h3>
-          <ol style="padding-left: 18px; display: grid; gap: 8px; margin-top: 10px;">
+          <ol class="step-list">
             <li>Tap <strong>Download Release APK</strong> above on your Android phone.</li>
             <li>Open <code>Controller-release.apk</code> from your downloads or file manager.</li>
             <li>Allow <strong>Install unknown apps</strong> when prompted.</li>
-            <li>Open <a href="/windows" style="color: #ffffff; text-decoration: underline;">controller.codespecters.com/windows</a> on your Windows PC to install the desktop host.</li>
+            <li>Open <a href="/windows" class="inline-link">controller.codespecters.com/windows</a> on your Windows PC to install the desktop host.</li>
           </ol>
         </div>
 
         <div class="card">
           <span class="tag">Inside the App</span>
           <h3>Included Capabilities</h3>
-          <ul style="padding-left: 18px; display: grid; gap: 8px; margin-top: 10px;">
+          <ul class="step-list">
             <li>Fixed &amp; Floating analog sticks with separate X/Y sensitivity (0–200%)</li>
             <li>Dedicated Layout Editor with individual control selection, Move lock, and 0–100% opacity</li>
             <li>PC-to-Android Xbox game rumble motor playback</li>

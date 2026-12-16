@@ -18,6 +18,13 @@
           <span class="brand-sub">Windows Host</span>
         </div>
       </a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <line x1="3" y1="5" x2="17" y2="5" />
+          <line x1="3" y1="10" x2="17" y2="10" />
+          <line x1="3" y1="15" x2="17" y2="15" />
+        </svg>
+      </button>
       <nav class="nav-links">
         <a href="/">Overview</a>
         <a href="/android">Android</a>
@@ -47,7 +54,7 @@
       <div class="preview-frame" style="margin-bottom: 24px;">
         <div class="preview-bar">
           <span>Windows Controller Monitor — Live Virtual Xbox 360 State</span>
-          <span>ViGEmBus XInput</span>
+          <span class="preview-badge">ViGEmBus XInput</span>
         </div>
         <div class="preview-img-wrap">
           <img src="/assets/screen-windows-monitor.png" alt="Windows Controller Monitor visualization" />
@@ -58,10 +65,10 @@
         <div class="card">
           <span class="tag">Installation</span>
           <h3>Setup on Windows 10 / 11</h3>
-          <ol style="padding-left: 18px; display: grid; gap: 8px; margin-top: 10px;">
-            <li>Download and run <strong>ControllerSetup.exe</strong> (requires <a href="https://dotnet.microsoft.com/en-us/download/dotnet/8.0" target="_blank" rel="noopener" style="color: #ffffff; text-decoration: underline;">.NET 8 Desktop Runtime</a>).</li>
+          <ol class="step-list">
+            <li>Download and run <strong>ControllerSetup.exe</strong> (self-contained, no extra runtime download needed).</li>
             <li>Ensure the <strong>ViGEmBus</strong> virtual gamepad driver is installed so games detect Xbox 360 input.</li>
-            <li>Open <strong>Controller</strong> and pair with your phone using <a href="/android" style="color: #ffffff; text-decoration: underline;">controller.codespecters.com/android</a>.</li>
+            <li>Open <strong>Controller</strong> and pair with your phone using <a href="/android" class="inline-link">controller.codespecters.com/android</a>.</li>
           </ol>
         </div>
 

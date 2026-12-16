@@ -100,11 +100,30 @@ function wireCopyButtons() {
   });
 }
 
+function wireMobileNav() {
+  const toggle = document.querySelector(".nav-toggle");
+  const nav = document.querySelector(".nav-links");
+  if (!toggle || !nav) return;
+
+  toggle.addEventListener("click", () => {
+    const isOpen = nav.classList.toggle("open");
+    toggle.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  nav.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      nav.classList.remove("open");
+      toggle.setAttribute("aria-expanded", "false");
+    });
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const year = new Date().getFullYear();
   document.querySelectorAll("[data-year]").forEach((el) => {
     el.textContent = year;
   });
+  wireMobileNav();
   wirePreviewTabs();
   wireCopyButtons();
   hydrateReleaseMetadata();
