@@ -24,6 +24,8 @@ enum class GamepadHudMode(val label: String) {
 }
 
 object AppLinks {
+    const val WEBSITE_HOME_URL = "https://controller.codespecters.com"
+    const val WINDOWS_WEB_GUIDE_URL = "https://controller.codespecters.com/windows"
     const val GITHUB_REPO_URL = "https://github.com/Ehteshamul-Haq/Controller"
     const val GITHUB_RELEASES_URL = "https://github.com/Ehteshamul-Haq/Controller/releases/latest"
     const val WINDOWS_INSTALLER_DOWNLOAD_URL = "https://github.com/Ehteshamul-Haq/Controller/releases/latest/download/ControllerSetup.exe"

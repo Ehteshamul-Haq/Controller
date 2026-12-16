@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Download Controller for Windows (.exe) | CodeSpecter</title>
+  <meta name="description" content="Download Controller Windows Desktop Host and Installer for Android-to-Windows Xbox 360 gamepad emulation." />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <img src="/assets/favicon.svg" alt="Controller Logo" />
+        <div>
+          <span class="brand-title">Controller</span>
+          <span class="brand-sub">Windows Desktop Host</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="/">Overview</a>
+        <a href="/android">Android App</a>
+        <a href="/windows" class="active">Windows App</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="pill">Windows 10 / 11 (x64) · .NET 8 · <span data-release-version>v1.0.0</span></div>
+      <h1>Controller for Windows</h1>
+      <p>The desktop receiver and virtual Xbox 360 engine that pairs with your Android phone over local Wi-Fi.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" data-dl-installer href="https://github.com/Ehteshamul-Haq/Controller/releases/latest/download/ControllerSetup.exe">
+          Download Installer (ControllerSetup.exe) <span data-size-installer></span>
+        </a>
+        <a class="btn btn-secondary" data-dl-exe href="https://github.com/Ehteshamul-Haq/Controller/releases/latest/download/Controller.exe">
+          Portable EXE (Controller.exe) <span data-size-exe></span>
+        </a>
+        <a class="btn btn-secondary" href="/android">Get Android App →</a>
+      </div>
+    </section>
+
+    <section class="section grid-2">
+      <div class="card">
+        <span class="tag">Requirements &amp; Setup</span>
+        <h3>How to Install on Windows</h3>
+        <ol style="padding-left: 18px; display: grid; gap: 8px; margin-top: 10px;">
+          <li>Run <strong>ControllerSetup.exe</strong> (requires <a href="https://dotnet.microsoft.com/en-us/download/dotnet/8.0" target="_blank" rel="noopener" style="color: var(--accent-bright);">.NET 8 Desktop Runtime</a>).</li>
+          <li>Ensure <strong>ViGEmBus</strong> virtual gamepad driver is installed (v1.22.0) so Windows games recognize your phone as an Xbox 360 controller.</li>
+          <li>Launch <strong>Controller</strong>, keep your PC and phone on the same Wi-Fi, and enter the 6-digit Pairing PIN on your phone.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <span class="tag">Firewall Setup (If Needed)</span>
+        <h3>Allow Local Network Ports</h3>
+        <p>If your phone pairs and times out, run this in PowerShell as Administrator:</p>
+        <div class="code-box" id="fw-cmd">New-NetFirewallRule -DisplayName 'Controller (CodeSpecter)' -Direction Inbound -Protocol UDP -LocalPort 42810,42812 -Action Allow; New-NetFirewallRule -DisplayName 'Controller Pairing (CodeSpecter)' -Direction Inbound -Protocol TCP -LocalPort 42811 -Action Allow</div>
+        <button class="btn btn-secondary" data-copy-target="fw-cmd">Copy PowerShell Command</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>Controller</strong> · A <strong>CodeSpecter</strong> Project · © <span data-year>2026</span> CodeSpecter.</div>
+      <div class="footer-links">
+        <a href="/android">Android App</a>
+        <a href="https://codespecters.com" target="_blank" rel="noopener">codespecters.com ↗</a>
+        <a href="https://eh.codespecters.com" target="_blank" rel="noopener">eh.codespecters.com ↗</a>
+      </div>
+    </div>
+  </footer>
+  <script src="/js/app.js"></script>
+</body>
+</html>

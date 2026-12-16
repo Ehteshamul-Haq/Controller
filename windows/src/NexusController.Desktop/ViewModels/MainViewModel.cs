@@ -559,6 +559,8 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     public RelayCommand OpenVideoTutorialCommand { get; }
     public RelayCommand SaveVideoTutorialUrlCommand { get; }
     public RelayCommand OpenGitHubReleasesCommand { get; }
+    public RelayCommand OpenAndroidDownloadPageCommand { get; }
+    public RelayCommand CopyAndroidDownloadLinkCommand { get; }
     public RelayCommand OpenOnboardingCommand { get; }
     public RelayCommand DismissOnboardingCommand { get; }
 
@@ -821,6 +823,12 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
             StatusBannerText = "Video tutorial URL saved.";
         });
         OpenGitHubReleasesCommand = new RelayCommand(_ => OpenWebsite(DesktopSystemService.GitHubReleasesUrl));
+        OpenAndroidDownloadPageCommand = new RelayCommand(_ => OpenWebsite(DesktopSystemService.AndroidWebGuideUrl));
+        CopyAndroidDownloadLinkCommand = new RelayCommand(_ =>
+        {
+            Clipboard.SetText(DesktopSystemService.AndroidWebGuideUrl);
+            StatusBannerText = $"Copied {DesktopSystemService.AndroidWebGuideUrl} to clipboard.";
+        });
         OpenOnboardingCommand = new RelayCommand(_ =>
         {
             _isOnboardingVisible = true;

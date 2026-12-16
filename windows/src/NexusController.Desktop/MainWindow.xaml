@@ -546,6 +546,23 @@
                             </Border>
                         </UniformGrid>
 
+                        <!-- Get Android Mobile App Card -->
+                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="Open controller.codespecters.com/android ↗" Style="{StaticResource PrimaryButtonStyle}"
+                                            Margin="0,0,8,0" Command="{Binding OpenAndroidDownloadPageCommand}" />
+                                    <Button Content="Copy Android Link" Style="{StaticResource SecondaryButtonStyle}"
+                                            Command="{Binding CopyAndroidDownloadLinkCommand}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Need the Android Mobile App?" FontSize="15" FontWeight="Bold" />
+                                    <TextBlock Text="On your Android phone, open controller.codespecters.com/android to download and install the Controller APK."
+                                               FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
                         <!-- Video Tutorial Option -->
                         <Border Style="{StaticResource CardBorderStyle}">
                             <StackPanel>

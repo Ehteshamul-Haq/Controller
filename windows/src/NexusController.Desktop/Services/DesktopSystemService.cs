@@ -11,6 +11,7 @@ public static class DesktopSystemService
     public const string DeveloperName = "Ehteshamul Haque";
     public const string CompanyWebsiteUrl = "https://codespecters.com";
     public const string PortfolioWebsiteUrl = "https://eh.codespecters.com";
+    public const string AndroidWebGuideUrl = "https://controller.codespecters.com/android";
     public const string GitHubRepoUrl = "https://github.com/Ehteshamul-Haq/Controller";
     public const string GitHubReleasesUrl = "https://github.com/Ehteshamul-Haq/Controller/releases/latest";
     public const string DefaultVideoTutorialUrl = "https://github.com/Ehteshamul-Haq/Controller#video-tutorial";

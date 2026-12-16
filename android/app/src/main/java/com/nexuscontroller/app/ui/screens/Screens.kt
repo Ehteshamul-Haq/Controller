@@ -1488,34 +1488,34 @@ fun HowToConnectScreen(
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("Download Windows Desktop App (.exe)", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = palette.textPrimary)
+            Text("Install Controller on Your PC / Laptop", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = palette.textPrimary)
             Text(
-                "Need the PC software on your laptop or desktop? Download ControllerSetup.exe directly from GitHub Releases or copy the link to open on your PC.",
+                "To connect your phone, open controller.codespecters.com/windows on your Windows PC or laptop and install the desktop app.",
                 fontSize = 12.5.sp,
                 color = palette.textSecondary
             )
 
             Button(
-                onClick = { openUrl(AppLinks.WINDOWS_INSTALLER_DOWNLOAD_URL) },
+                onClick = { openUrl(AppLinks.WINDOWS_WEB_GUIDE_URL) },
                 colors = ButtonDefaults.buttonColors(containerColor = palette.accent),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 shape = RoundedCornerShape(10.dp)
             ) {
-                Text("Download PC Installer (ControllerSetup.exe)", color = palette.onAccent, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Open controller.codespecters.com/windows ↗", color = palette.onAccent, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
-                    onClick = { openUrl(AppLinks.GITHUB_RELEASES_URL) },
+                    onClick = { openUrl(AppLinks.WINDOWS_INSTALLER_DOWNLOAD_URL) },
                     modifier = Modifier.weight(1f).heightIn(min = 44.dp),
                     shape = RoundedCornerShape(10.dp)
                 ) {
-                    Text("GitHub Releases", color = palette.textPrimary, maxLines = 1, fontSize = 12.sp)
+                    Text("Direct .EXE", color = palette.textPrimary, maxLines = 1, fontSize = 12.sp)
                 }
                 OutlinedButton(
                     onClick = {
-                        clipboard.setText(AnnotatedString(AppLinks.GITHUB_RELEASES_URL))
-                        statusMessage = "Copied PC download link to clipboard"
+                        clipboard.setText(AnnotatedString(AppLinks.WINDOWS_WEB_GUIDE_URL))
+                        statusMessage = "Copied controller.codespecters.com/windows to clipboard"
                     },
                     modifier = Modifier.weight(1f).heightIn(min = 44.dp),
                     shape = RoundedCornerShape(10.dp)
